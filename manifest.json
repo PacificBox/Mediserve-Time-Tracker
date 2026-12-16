@@ -1,17 +1,17 @@
 {
   "name": "EN Shift Tracker",
   "short_name": "EN Tracker",
-  "start_url": "/Mediserve-Time-Tracker/",
-  "scope": "/Mediserve-Time-Tracker/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
+      "src": "icon-android.png",
+      "sizes": "1024x1024",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
