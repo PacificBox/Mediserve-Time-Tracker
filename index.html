@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EN Timesheet" />
+  <title>EN Timesheet</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ot: #b45309;
+      --ot-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 14px 14px 40px;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    header h1 { font-size: 1.2rem; margin: 0; color: var(--primary-dark); }
+    .badge {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      width: 100%;
+      padding: 11px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:active { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: #1e293b; font-weight: 600; }
+    button.small-btn {
+      width: auto;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      margin: 0;
+      border-radius: 6px;
+    }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .progress-wrap {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .progress-bar { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .progress-bar.over { background: #d97706; }
+    .ot-pill {
+      display: inline-block;
+      background: var(--ot-bg);
+      color: var(--ot);
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+    .shift-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .shift-item:last-child { border-bottom: none; }
+    .del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      width: auto;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      margin: 0;
+      border-radius: 6px;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      list-style: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .period-label { font-size: 0.82rem; font-weight: 700; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>EN Shift Tracker</h1>
+    <span class="badge">Sat–Fri · 10h / 76h</span>
+  </header>
+
+  <div class="card">
+    <div class="period-nav">
+      <button class="secondary small-btn" id="prevFnBtn">◀ Prev</button>
+      <div class="period-label" id="fnRangeLabel">Fortnight</div>
+      <button class="secondary small-btn" id="nextFnBtn">Next ▶</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">WEEK 1 (Sat–Fri)</div>
+        <div class="stat-val" id="w1Pay">$0.00</div>
+        <div class="stat-sub" id="w1Hrs">0.00 ord hrs</div>
+        <div class="stat-sub" id="w1Dates"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">WEEK 2 (Sat–Fri)</div>
+        <div class="stat-val" id="w2Pay">$0.00</div>
+        <div class="stat-sub" id="w2Hrs">0.00 ord hrs</div>
+        <div class="stat-sub" id="w2Dates"></div>
+      </div>
+    </div>
+
+    <div style="margin-top: 10px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
+        <span>Fortnight Ordinary: <span id="fnOrdHrs">0.00</span> / 76.00 hrs</span>
+        <span style="color:var(--ot);">FN OT: <span id="fnOtHrs">0.00</span> hrs ($<span id="fnOtPay">0.00</span>)</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="fnProgress" style="width: 0%"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; margin-top:6px;">
+        <span>Fortnight Total Gross</span>
+        <span id="fnTotalPay">$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Log Shift</div>
+    <div class="grid-2">
+      <div>
+        <label>Shift Date</label>
+        <input type="date" id="shiftDate" />
+      </div>
+      <div>
+        <label>Rate Type</label>
+        <select id="rateType">
+          <option value="day">Day (AM)</option>
+          <option value="pm">Afternoon (PM)</option>
+          <option value="night">Night Duty</option>
+          <option value="sat">Saturday</option>
+          <option value="sun">Sunday</option>
+          <option value="ph">Public Holiday</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 8px;">
+      <div>
+        <label>Start Time</label>
+        <input type="time" id="startTime" value="07:00" />
+      </div>
+      <div>
+        <label>Unpaid Lunch (m)</label>
+        <input type="number" id="lunchMins" value="30" min="0" step="5" />
+      </div>
+      <div>
+        <label>End Time</label>
+        <input type="time" id="endTime" value="17:30" />
+      </div>
+    </div>
+
+    <div style="margin-top: 8px;">
+      <label>Hospital / Ward (Optional)</label>
+      <input type="text" id="hospital" placeholder="e.g., RAH Ward 6E, FMC, QEH" />
+    </div>
+
+    <button id="addShiftBtn">+ Add Shift</button>
+  </div>
+
+  <div class="card">
+    <details id="settingsPanel">
+      <summary>⚙️ My Hourly Rates &amp; Fortnight Start ▾</summary>
+      <div style="margin-top: 10px;">
+        <div style="margin-bottom: 8px;">
+          <label>Fortnight Start Anchor (Any Saturday starting Week 1)</label>
+          <input type="date" id="anchorDate" />
+        </div>
+        <div class="grid-2">
+          <div><label>Day Rate ($/hr)</label><input type="number" id="rate_day" step="0.01" /></div>
+          <div><label>Afternoon Rate ($/hr)</label><input type="number" id="rate_pm" step="0.01" /></div>
+          <div><label>Night Rate ($/hr)</label><input type="number" id="rate_night" step="0.01" /></div>
+          <div><label>Saturday Rate ($/hr)</label><input type="number" id="rate_sat" step="0.01" /></div>
+          <div><label>Sunday Rate ($/hr)</label><input type="number" id="rate_sun" step="0.01" /></div>
+          <div><label>Public Holiday ($/hr)</label><input type="number" id="rate_ph" step="0.01" /></div>
+        </div>
+        <div style="margin-top: 8px;">
+          <label>Overtime Rate ($/hr)</label>
+          <input type="number" id="rate_ot" step="0.01" />
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Shifts in This Fortnight</span>
+      <button class="secondary small-btn" id="exportCsvBtn">Export CSV</button>
+    </div>
+    <div id="shiftList"></div>
+  </div>
+  <script>
+    (function () {
+      var manifest = {
+        name: "EN Timesheet",
+        short_name: "EN Timesheet",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f766e"
+      };
+      var mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      var mLink = document.createElement("link");
+      mLink.rel = "manifest";
+      mLink.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(mLink);
+
+      var DEFAULT_SETTINGS = {
+        anchorDate: "2026-12-05",
+        rates: { day: 45.00, pm: 50.63, night: 54.23, sat: 67.50, sun: 78.75, ph: 112.50, ot: 67.50 }
+      };
+
+      var settings = JSON.parse(localStorage.getItem("en_settings")) || DEFAULT_SETTINGS;
+      var shifts = JSON.parse(localStorage.getItem("en_shifts")) || [];
+      var fnOffset = 0;
+
+      var nowInit = new Date();
+      var todayStr = nowInit.getFullYear() + "-" +
+        String(nowInit.getMonth() + 1).padStart(2, "0") + "-" +
+        String(nowInit.getDate()).padStart(2, "0");
+
+      document.getElementById("shiftDate").value = todayStr;
+      document.getElementById("anchorDate").value = settings.anchorDate;
+
+      Object.keys(settings.rates).forEach(function (k) {
+        var el = document.getElementById("rate_" + k);
+        if (el) {
+          el.value = settings.rates[k];
+          el.addEventListener("change", saveSettings);
+        }
+      });
+
+      document.getElementById("anchorDate").addEventListener("change", saveSettings);
+      document.getElementById("prevFnBtn").addEventListener("click", function () { fnOffset -= 1; render(); });
+      document.getElementById("nextFnBtn").addEventListener("click", function () { fnOffset += 1; render(); });
+      document.getElementById("addShiftBtn").addEventListener("click", addShift);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+
+      if (!localStorage.getItem("en_settings")) {
+        document.getElementById("settingsPanel").open = true;
+      }
+
+      function saveSettings() {
+        settings.anchorDate = document.getElementById("anchorDate").value || "2026-12-05";
+        Object.keys(settings.rates).forEach(function (k) {
+          settings.rates[k] = parseFloat(document.getElementById("rate_" + k).value) || 0;
+        });
+        localStorage.setItem("en_settings", JSON.stringify(settings));
+        render();
+      }
+
+      function parseLocalDate(ymd) {
+        var p = ymd.split("-").map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+
+      function addDays(date, days) {
+        var d = new Date(date);
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function formatShortDate(d) {
+        return d.toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+      }
+
+      function getFortnightBounds(offset) {
+        var anchor = parseLocalDate(settings.anchorDate);
+        var now = new Date();
+        now.setHours(0, 0, 0, 0);
+        var diffDays = Math.floor((now - anchor) / 86400000);
+        var currentFnIndex = Math.floor(diffDays / 14) + offset;
+
+        var w1Start = addDays(anchor, currentFnIndex * 14);
+        var w1End = addDays(w1Start, 6);
+        var w1Payday = addDays(w1End, 5);
+
+        var w2Start = addDays(w1Start, 7);
+        var w2End = addDays(w1Start, 13);
+        var w2Payday = addDays(w2End, 5);
+
+        return { w1Start: w1Start, w1End: w1End, w1Payday: w1Payday, w2Start: w2Start, w2End: w2End, w2Payday: w2Payday };
+      }
+
+      function calcNetHours(start, end, lunchMins) {
+        var sp = start.split(":").map(Number);
+        var ep = end.split(":").map(Number);
+        var mins = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
+        if (mins <= 0) mins += 1440;
+        return Math.max(0, (mins - (Number(lunchMins) || 0)) / 60);
+      }
+
+      function addShift() {
+        var date = document.getElementById("shiftDate").value;
+        var start = document.getElementById("startTime").value;
+        var end = document.getElementById("endTime").value;
+        var lunch = parseInt(document.getElementById("lunchMins").value, 10) || 0;
+        var rateType = document.getElementById("rateType").value;
+        var hospital = document.getElementById("hospital").value.trim();
+
+        if (!date || !start || !end) return;
+        var netHours = calcNetHours(start, end, lunch);
+
+        shifts.push({
+          id: Date.now(),
+          date: date,
+          start: start,
+          end: end,
+          lunch: lunch,
+          rateType: rateType,
+          hospital: hospital,
+          netHours: netHours
+        });
+
+        localStorage.setItem("en_shifts", JSON.stringify(shifts));
+        document.getElementById("hospital").value = "";
+        render();
+      }
+
+      function deleteShift(id) {
+        shifts = shifts.filter(function (s) { return s.id !== id; });
+        localStorage.setItem("en_shifts", JSON.stringify(shifts));
+        render();
+      }
+
+      function render() {
+        var b = getFortnightBounds(fnOffset);
+        document.getElementById("fnRangeLabel").textContent =
+          "Sat " + formatShortDate(b.w1Start) + " – Fri " + formatShortDate(b.w2End);
+
+        document.getElementById("w1Dates").textContent =
+          formatShortDate(b.w1Start) + "–" + formatShortDate(b.w1End) + " · Pay " + formatShortDate(b.w1Payday);
+        document.getElementById("w2Dates").textContent =
+          formatShortDate(b.w2Start) + "–" + formatShortDate(b.w2End) + " · Pay " + formatShortDate(b.w2Payday) + " (+OT)";
+
+        var fnShifts = shifts
+          .filter(function (s) {
+            var d = parseLocalDate(s.date);
+            return d >= b.w1Start && d <= b.w2End;
+          })
+          .sort(function (a, c) {
+            return a.date.localeCompare(c.date) || a.start.localeCompare(c.start);
+          });
+
+        var runningOrd = 0;
+        var w1Ord = 0, w1Pay = 0;
+        var w2Ord = 0, w2Pay = 0;
+        var totalOtHrs = 0, totalOtPay = 0;
+
+        var listEl = document.getElementById("shiftList");
+        listEl.textContent = "";
+
+        if (!fnShifts.length) {
+          var emptyMsg = document.createElement("p");
+          emptyMsg.style.cssText = "color:var(--muted); font-size:0.85rem; margin:4px 0;";
+          emptyMsg.textContent = "No shifts logged in this fortnight.";
+          listEl.appendChild(emptyMsg);
+        }
+
+        var labels = {
+          day: "Day", pm: "Afternoon", night: "Night",
+          sat: "Saturday", sun: "Sunday", ph: "Public Hol"
+        };
+
+        fnShifts.forEach(function (s) {
+          var dailyOrdCap = Math.min(10, s.netHours);
+          var dailyOt = Math.max(0, s.netHours - 10);
+
+          var remainingFnCap = Math.max(0, 76 - runningOrd);
+          var actualOrd = Math.min(dailyOrdCap, remainingFnCap);
+          var fnOverflowOt = dailyOrdCap - actualOrd;
+
+          var shiftOt = dailyOt + fnOverflowOt;
+          runningOrd += actualOrd;
+
+          var ordRate = settings.rates[s.rateType] || 0;
+          var otRate = settings.rates.ot || 0;
+          var ordPay = actualOrd * ordRate;
+          var otPay = shiftOt * otRate;
+
+          var d = parseLocalDate(s.date);
+          if (d <= b.w1End) {
+            w1Ord += actualOrd;
+            w1Pay += ordPay;
+          } else {
+            w2Ord += actualOrd;
+            w2Pay += ordPay;
+          }
+          totalOtHrs += shiftOt;
+          totalOtPay += otPay;
+
+          var item = document.createElement("div");
+          item.className = "shift-item";
+
+          var info = document.createElement("div");
+          var titleDiv = document.createElement("div");
+          titleDiv.style.cssText = "font-weight:700; font-size:0.92rem;";
+          titleDiv.textContent = formatShortDate(d) + " · " + labels[s.rateType] + (s.hospital ? " (" + s.hospital + ")" : "");
+
+          var timeDiv = document.createElement("div");
+          timeDiv.style.cssText = "font-size:0.78rem; color:var(--muted); margin-top:2px;";
+          timeDiv.textContent = s.start + "–" + s.end + " (" + s.lunch + "m lunch) = " + s.netHours.toFixed(2) + "h";
+
+          var payDiv = document.createElement("div");
+          payDiv.style.cssText = "font-size:0.8rem; margin-top:4px;";
+          payDiv.textContent = "Ord: " + actualOrd.toFixed(2) + "h ($" + ordPay.toFixed(2) + ")";
+
+          if (shiftOt > 0) {
+            var otSpan = document.createElement("span");
+            otSpan.className = "ot-pill";
+            otSpan.textContent = "+" + shiftOt.toFixed(2) + "h OT ($" + otPay.toFixed(2) + ")";
+            payDiv.appendChild(otSpan);
+          }
+
+          info.appendChild(titleDiv);
+          info.appendChild(timeDiv);
+          info.appendChild(payDiv);
+
+          var delBtn = document.createElement("button");
+          delBtn.className = "del-btn";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", function () { deleteShift(s.id); });
+
+          item.appendChild(info);
+          item.appendChild(delBtn);
+          listEl.appendChild(item);
+        });
+
+        document.getElementById("w1Pay").textContent = "$" + w1Pay.toFixed(2);
+        document.getElementById("w1Hrs").textContent = w1Ord.toFixed(2) + " ord hrs";
+        document.getElementById("w2Pay").textContent = "$" + w2Pay.toFixed(2);
+        document.getElementById("w2Hrs").textContent = w2Ord.toFixed(2) + " ord hrs";
+
+        document.getElementById("fnOrdHrs").textContent = runningOrd.toFixed(2);
+        document.getElementById("fnOtHrs").textContent = totalOtHrs.toFixed(2);
+        document.getElementById("fnOtPay").textContent = totalOtPay.toFixed(2);
+        document.getElementById("fnTotalPay").textContent = "$" + (w1Pay + w2Pay + totalOtPay).toFixed(2);
+
+        var pct = Math.min(100, (runningOrd / 76) * 100);
+        var bar = document.getElementById("fnProgress");
+        bar.style.width = pct + "%";
+        bar.classList.toggle("over", runningOrd >= 76);
+      }
+
+      function exportCSV() {
+var rows = [["Date", "RateType", "Start", "End", "LunchMins", "NetHours", "Hospital"]];
+        shifts.forEach(function (s) {
+          rows.push([s.date, s.rateType, s.start, s.end, s.lunch, s.netHours.toFixed(2), '"' + s.hospital + '"']);
+        });
+        var blob = new Blob([rows.map(function (r) { return r.join(","); }).join("\n")], { type: "text/csv" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "timesheet.csv";
+        a.click();
+      }
+
+      render();
+    })();
+      </script>
+</body>
+</html>
