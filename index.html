@@ -8,10 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EN Timesheet" />
   <title>EN Timesheet</title>
-    <meta name="apple-mobile-web-app-title" content="EN Timesheet" />
-    <link rel="manifest" href="manifest.json" />
-  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
-   <meta name="apple-mobile-web-app-title" content="EN Timesheet" />
   <link rel="apple-touch-icon" href="icon-iphone.png" />
   <link rel="manifest" href="manifest.json" />
   <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
@@ -26,6 +22,8 @@
       --border: #e2e8f0;
       --ot: #b45309;
       --ot-bg: #fef3c7;
+      --tax: #be123c;
+      --super: #0369a1;
     }
     * { box-sizing: border-box; }
     body {
@@ -117,17 +115,45 @@
       padding: 10px;
     }
     .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
-    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; margin-top: 2px; color: var(--primary-dark); }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .pay-breakdown {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+    .pay-line { display: flex; justify-content: space-between; }
+    .pay-line.tax { color: var(--tax); }
+    .pay-line.super { color: var(--super); }
     .progress-wrap {
       background: #e2e8f0;
       height: 8px;
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0 4px;
+      margin: 8px 0 6px;
     }
     .progress-bar { height: 100%; background: var(--primary); transition: width 0.25s ease; }
     .progress-bar.over { background: #d97706; }
+    .fn-summary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    .fn-summary-row { display: flex; justify-content: space-between; }
+    .fn-summary-row.total {
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+      padding-top: 4px;
+    }
     .ot-pill {
       display: inline-block;
       background: var(--ot-bg);
@@ -172,12 +198,18 @@
       margin-bottom: 10px;
     }
     .period-label { font-size: 0.82rem; font-weight: 700; text-align: center; }
+    .tax-note {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>EN Shift Tracker</h1>
-    <span class="badge">Sat–Fri · 10h / 76h</span>
+    <span class="badge">SA · 2026–27 PAYG</span>
   </header>
 
   <div class="card">
@@ -189,16 +221,27 @@
 
     <div class="stats-row">
       <div class="stat-box">
-        <div class="stat-label">WEEK 1 (Sat–Fri)</div>
-        <div class="stat-val" id="w1Pay">$0.00</div>
+        <div class="stat-label">WEEK 1 NET PAY</div>
+        <div class="stat-val" id="w1Net">$0.00</div>
         <div class="stat-sub" id="w1Hrs">0.00 ord hrs</div>
         <div class="stat-sub" id="w1Dates"></div>
+        <div class="pay-breakdown">
+          <div class="pay-line"><span>Gross OTE:</span><span id="w1Gross">$0.00</span></div>
+          <div class="pay-line tax"><span>PAYG Tax:</span><span id="w1Tax">-$0.00</span></div>
+          <div class="pay-line super"><span>Super (12%):</span><span id="w1Super">$0.00</span></div>
+        </div>
       </div>
+
       <div class="stat-box">
-        <div class="stat-label">WEEK 2 (Sat–Fri)</div>
-        <div class="stat-val" id="w2Pay">$0.00</div>
-        <div class="stat-sub" id="w2Hrs">0.00 ord hrs</div>
+        <div class="stat-label">WEEK 2 NET (+OT)</div>
+        <div class="stat-val" id="w2Net">$0.00</div>
+        <div class="stat-sub" id="w2Hrs">0.00 ord + 0.00 OT</div>
         <div class="stat-sub" id="w2Dates"></div>
+        <div class="pay-breakdown">
+          <div class="pay-line"><span>Gross (+OT):</span><span id="w2Gross">$0.00</span></div>
+          <div class="pay-line tax"><span>PAYG Tax:</span><span id="w2Tax">-$0.00</span></div>
+          <div class="pay-line super"><span>Super (12% OTE):</span><span id="w2Super">$0.00</span></div>
+        </div>
       </div>
     </div>
 
@@ -210,9 +253,27 @@
       <div class="progress-wrap">
         <div class="progress-bar" id="fnProgress" style="width: 0%"></div>
       </div>
-      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; margin-top:6px;">
-        <span>Fortnight Total Gross</span>
-        <span id="fnTotalPay">$0.00</span>
+
+      <div class="fn-summary">
+        <div class="fn-summary-row">
+          <span>Fortnight Gross (Ord + OT):</span>
+          <span id="fnTotalGross">$0.00</span>
+        </div>
+        <div class="fn-summary-row" style="color:var(--tax);">
+          <span>Total PAYG Withheld (Scale 2):</span>
+          <span id="fnTotalTax">-$0.00</span>
+        </div>
+        <div class="fn-summary-row" style="color:var(--super);">
+          <span>Total Super Guarantee (12% OTE):</span>
+          <span id="fnTotalSuper">$0.00</span>
+        </div>
+        <div class="fn-summary-row total">
+          <span>Fortnight Take-Home Net Pay:</span>
+          <span id="fnTotalNet">$0.00</span>
+        </div>
+      </div>
+      <div class="tax-note">
+        ATO 2026–27 Weekly Scale 2 (Tax-Free Threshold = Yes, HELP = No). Fortnightly OT (&gt;10h/shift &amp; &gt;76h/FN) reconciles in Week 2 pay; 12% Super excludes OT.
       </div>
     </div>
   </div>
@@ -293,20 +354,6 @@
   </div>
   <script>
     (function () {
-            var manifest = {
-        name: "EN Timesheet",
-        short_name: "EN Timesheet",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#f1f5f9",
-        theme_color: "#0f766e"
-      };
-      var mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      var mLink = document.createElement("link");
-      mLink.rel = "manifest";
-      mLink.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(mLink);
-
       var DEFAULT_SETTINGS = {
         anchorDate: "2026-12-05",
         rates: { day: 45.00, pm: 50.63, night: 54.23, sat: 67.50, sun: 78.75, ph: 112.50, ot: 67.50 }
@@ -340,6 +387,32 @@
 
       if (!localStorage.getItem("en_settings")) {
         document.getElementById("settingsPanel").open = true;
+      }
+
+      // ATO 2026-27 Schedule 1 (NAT 1004) Weekly Scale 2 (Tax-free threshold = Yes, HELP = No)
+      function calcWeeklyPAYGScale2(grossWeekly) {
+        var wholeDollars = Math.floor(grossWeekly);
+        if (wholeDollars < 362) return 0;
+        var x = wholeDollars + 0.99;
+        var a = 0, b = 0;
+        if (x < 538) {
+          a = 0.1500; b = 54.3462;
+        } else if (x < 673) {
+          a = 0.2500; b = 108.2135;
+        } else if (x < 721) {
+          a = 0.1700; b = 54.3473;
+        } else if (x < 865) {
+          a = 0.1790; b = 60.8377;
+        } else if (x < 1282) {
+          a = 0.3227; b = 185.1935;
+        } else if (x < 2596) {
+          a = 0.3200; b = 181.7319;
+        } else if (x < 3653) {
+          a = 0.3900; b = 363.4627;
+        } else {
+          a = 0.4700; b = 655.7704;
+        }
+        return Math.max(0, Math.round(a * x - b));
       }
 
       function saveSettings() {
@@ -424,7 +497,6 @@
         localStorage.setItem("en_shifts", JSON.stringify(shifts));
         render();
       }
-
       function render() {
         var b = getFortnightBounds(fnOffset);
         document.getElementById("fnRangeLabel").textContent =
@@ -433,7 +505,7 @@
         document.getElementById("w1Dates").textContent =
           formatShortDate(b.w1Start) + "–" + formatShortDate(b.w1End) + " · Pay " + formatShortDate(b.w1Payday);
         document.getElementById("w2Dates").textContent =
-          formatShortDate(b.w2Start) + "–" + formatShortDate(b.w2End) + " · Pay " + formatShortDate(b.w2Payday) + " (+OT)";
+          formatShortDate(b.w2Start) + "–" + formatShortDate(b.w2End) + " · Pay " + formatShortDate(b.w2Payday);
 
         var fnShifts = shifts
           .filter(function (s) {
@@ -528,15 +600,40 @@
           listEl.appendChild(item);
         });
 
-        document.getElementById("w1Pay").textContent = "$" + w1Pay.toFixed(2);
+        var w1Gross = w1Pay;
+        var w1Tax = calcWeeklyPAYGScale2(w1Gross);
+        var w1Super = w1Gross * 0.12;
+        var w1Net = w1Gross - w1Tax;
+
+        var w2Gross = w2Pay + totalOtPay;
+        var w2Tax = calcWeeklyPAYGScale2(w2Gross);
+        var w2Super = w2Pay * 0.12;
+        var w2Net = w2Gross - w2Tax;
+
+        var fnGross = w1Gross + w2Gross;
+        var fnTax = w1Tax + w2Tax;
+        var fnSuper = w1Super + w2Super;
+        var fnNet = w1Net + w2Net;
+
+        document.getElementById("w1Net").textContent = "$" + w1Net.toFixed(2);
         document.getElementById("w1Hrs").textContent = w1Ord.toFixed(2) + " ord hrs";
-        document.getElementById("w2Pay").textContent = "$" + w2Pay.toFixed(2);
-        document.getElementById("w2Hrs").textContent = w2Ord.toFixed(2) + " ord hrs";
+        document.getElementById("w1Gross").textContent = "$" + w1Gross.toFixed(2);
+        document.getElementById("w1Tax").textContent = "-$" + w1Tax.toFixed(2);
+        document.getElementById("w1Super").textContent = "$" + w1Super.toFixed(2);
+
+        document.getElementById("w2Net").textContent = "$" + w2Net.toFixed(2);
+        document.getElementById("w2Hrs").textContent = w2Ord.toFixed(2) + " ord + " + totalOtHrs.toFixed(2) + " OT";
+        document.getElementById("w2Gross").textContent = "$" + w2Gross.toFixed(2);
+        document.getElementById("w2Tax").textContent = "-$" + w2Tax.toFixed(2);
+        document.getElementById("w2Super").textContent = "$" + w2Super.toFixed(2);
 
         document.getElementById("fnOrdHrs").textContent = runningOrd.toFixed(2);
         document.getElementById("fnOtHrs").textContent = totalOtHrs.toFixed(2);
         document.getElementById("fnOtPay").textContent = totalOtPay.toFixed(2);
-        document.getElementById("fnTotalPay").textContent = "$" + (w1Pay + w2Pay + totalOtPay).toFixed(2);
+        document.getElementById("fnTotalGross").textContent = "$" + fnGross.toFixed(2);
+        document.getElementById("fnTotalTax").textContent = "-$" + fnTax.toFixed(2);
+        document.getElementById("fnTotalSuper").textContent = "$" + fnSuper.toFixed(2);
+        document.getElementById("fnTotalNet").textContent = "$" + fnNet.toFixed(2);
 
         var pct = Math.min(100, (runningOrd / 76) * 100);
         var bar = document.getElementById("fnProgress");
@@ -545,7 +642,7 @@
       }
 
       function exportCSV() {
-var rows = [["Date", "RateType", "Start", "End", "LunchMins", "NetHours", "Hospital"]];
+        var rows = [["Date", "RateType", "Start", "End", "LunchMins", "NetHours", "Hospital"]];
         shifts.forEach(function (s) {
           rows.push([s.date, s.rateType, s.start, s.end, s.lunch, s.netHours.toFixed(2), '"' + s.hospital + '"']);
         });
@@ -558,6 +655,6 @@ var rows = [["Date", "RateType", "Start", "End", "LunchMins", "NetHours", "Hospi
 
       render();
     })();
-      </script>
+  </script>
 </body>
 </html>
