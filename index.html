@@ -560,8 +560,9 @@
           var ordPay = actualOrd * ordRate;
           var otPay = (shiftOt15 * ot15Rate) + (shiftOt20 * ot20Rate);
 
-          var d = parseLocalDate(s.date);
-          if (d <= b.w1End) {
+                    var d = parseLocalDate(s.date);
+          var isW1FriNightCarryover = (d.getTime() === b.w2Start.getTime() && s.start < "06:00");
+          if (d <= b.w1End || isW1FriNightCarryover) {
             w1Ord += actualOrd;
             w1Pay += ordPay;
           } else {
