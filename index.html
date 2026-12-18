@@ -521,6 +521,7 @@
           });
 
         var runningOrd = 0;
+        var runningOt = 0;
         var w1Ord = 0, w1Pay = 0;
         var w2Ord = 0, w2Pay = 0;
         var totalOtHrs = 0, totalOtPay = 0;
@@ -541,20 +542,22 @@
         };
 
         fnShifts.forEach(function (s) {
-          var dailyOrdCap = Math.min(10, s.netHours);
-          var dailyOt = Math.max(0, s.netHours - 10);
-
           var remainingFnCap = Math.max(0, 76 - runningOrd);
-          var actualOrd = Math.min(dailyOrdCap, remainingFnCap);
-          var fnOverflowOt = dailyOrdCap - actualOrd;
-
-          var shiftOt = dailyOt + fnOverflowOt;
+          var actualOrd = Math.min(s.netHours, remainingFnCap);
+          var shiftOt = s.netHours - actualOrd;
           runningOrd += actualOrd;
 
+          var ot15Avail = Math.max(0, 3 - runningOt);
+          var shiftOt15 = Math.min(shiftOt, ot15Avail);
+          var shiftOt20 = shiftOt - shiftOt15;
+          runningOt += shiftOt;
+
           var ordRate = settings.rates[s.rateType] || 0;
-          var otRate = settings.rates.ot || 0;
+          var ot15Rate = settings.rates.ot15 || settings.rates.ot || 0;
+          var ot20Rate = settings.rates.ot20 || ot15Rate;
+
           var ordPay = actualOrd * ordRate;
-          var otPay = shiftOt * otRate;
+          var otPay = (shiftOt15 * ot15Rate) + (shiftOt20 * ot20Rate);
 
           var d = parseLocalDate(s.date);
           if (d <= b.w1End) {
