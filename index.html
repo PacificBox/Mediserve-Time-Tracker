@@ -512,10 +512,12 @@
         document.getElementById("w2Dates").textContent =
           formatShortDate(b.w2Start) + "–" + formatShortDate(b.w2End) + " · Pay " + formatShortDate(b.w2Payday);
 
-        var fnShifts = shifts
+                var fnShifts = shifts
           .filter(function (s) {
             var d = parseLocalDate(s.date);
-            return d >= b.w1Start && d <= b.w2End;
+            var isPrevFriCarryover = (d.getTime() === b.w1Start.getTime() && s.start < "06:00");
+            var isNextSatCarryover = (d.getTime() === addDays(b.w2End, 1).getTime() && s.start < "06:00");
+            return (d >= b.w1Start && d <= b.w2End && !isPrevFriCarryover) || isNextSatCarryover;
           })
           .sort(function (a, c) {
             return a.date.localeCompare(c.date) || a.start.localeCompare(c.start);
