@@ -539,12 +539,12 @@
 
         var labels = {
           day: "Day", pm: "Afternoon", night: "Night",
-          sat: "Saturday", sun: "Sunday", ph: "Public Hol"
+          sat: "Saturday", sun: "Sunday", ph: "Public Hol", ot: "Overtime"
         };
 
         fnShifts.forEach(function (s) {
           var remainingFnCap = Math.max(0, 76 - runningOrd);
-          var actualOrd = Math.min(s.netHours, remainingFnCap);
+          var actualOrd = (s.rateType === "ot") ? 0 : Math.min(s.netHours, remainingFnCap);
           var shiftOt = s.netHours - actualOrd;
           runningOrd += actualOrd;
 
