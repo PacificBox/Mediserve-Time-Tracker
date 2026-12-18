@@ -354,12 +354,16 @@
   </div>
   <script>
     (function () {
-      var DEFAULT_SETTINGS = {
-        anchorDate: "2026-12-05",
-        rates: { day: 45.00, pm: 50.63, night: 54.23, sat: 67.50, sun: 78.75, ph: 112.50, ot: 67.50 }
+            var DEFAULT_SETTINGS = {
+        anchorDate: "2026-11-28",
+        rates: { day: 65.80, pm: 72.38, night: 74.30, sat: 86.53, sun: 96.88, ph: 131.60, ot15: 98.70, ot20: 131.60 }
       };
 
-      var settings = JSON.parse(localStorage.getItem("en_settings")) || DEFAULT_SETTINGS;
+      var saved = JSON.parse(localStorage.getItem("en_settings")) || {};
+      var settings = {
+        anchorDate: saved.anchorDate || DEFAULT_SETTINGS.anchorDate,
+        rates: Object.assign({}, DEFAULT_SETTINGS.rates, saved.rates || {})
+      };
       var shifts = JSON.parse(localStorage.getItem("en_shifts")) || [];
       var fnOffset = 0;
 
