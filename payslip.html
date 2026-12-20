@@ -1,1 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mediserve Weekly Pay Advice</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --accent: #0d9488;
+      --border: #cbd5e1;
+      --bg-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e2e8f0;
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+    }
+    .toolbar {
+      max-width: 820px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 28px 32px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      gap: 16px;
+    }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .doc-badge {
+      text-align: right;
+    }
+    .doc-badge h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .doc-badge div {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .meta-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+    }
+    .meta-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .meta-row span:first-child { color: var(--muted); }
+    .meta-row span:last-child { font-weight: 600; text-align: right; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 0.84rem;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    th.num, td.num { text-align: right; }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .sum-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.85rem;
+    }
+    .sum-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .sum-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .sum-line.net {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px solid var(--primary);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .super-bar {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+    .footer-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; padding: 12px; max-width: 100%; }
+    }
+  </style>
+</head>
 
+<body>
+  <div class="toolbar">
+    <a href="./index.html" class="btn secondary">← Back to Shift Tracker</a>
+    <div style="display:flex; gap:8px;">
+      <button class="btn secondary" id="switchWeekBtn">Switch to Week 2</button>
+      <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <div class="brand-title">EN SHIFT TRACKER</div>
+        <div class="brand-sub">Personal Agency Shift &amp; Pay Reconciliation Summary (South Australia)</div>
+      </div>
+      <div class="doc-badge">
+        <h2 id="weekBadge">WEEK 1 PAY SUMMARY</h2>
+        <div id="periodRange">Period: —</div>
+        <div id="payDateLabel">Expected Payday: —</div>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <h3>Nurse &amp; Placement Details</h3>
+        <div class="meta-row"><span>Nurse Name:</span><span id="empName">Kaloni Latu (LATK)</span></div>
+        <div class="meta-row"><span>Classification:</span><span>Enrolled Nurse (Agency)</span></div>
+        <div class="meta-row"><span>Agency:</span><span>Mediserve Pty Ltd</span></div>
+        <div class="meta-row"><span>Facility / Ward:</span><span id="facilityName">—</span></div>
+      </div>
+      <div class="meta-box">
+        <h3>Pay &amp; Superannuation Info</h3>
+        <div class="meta-row"><span>Roster Cycle:</span><span>Saturday – Friday (Weekly)</span></div>
+        <div class="meta-row"><span>Tax Scale:</span><span>ATO 2026–27 Scale 2 (TFT)</span></div>
+        <div class="meta-row"><span>Super Fund:</span><span id="superFund">Hesta Super (9137754)</span></div>
+        <div class="meta-row"><span>Super Rate:</span><span>12.00% on Ordinary Time Earnings</span></div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Pay Classification</th>
+          <th>Facility</th>
+          <th class="num">Rate</th>
+          <th class="num">Hours</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="linesBody"></tbody>
+    </table>
+
+    <div class="super-bar">
+      <span><strong>Superannuation Guarantee (12% OTE):</strong> <span id="superFundInline">Hesta Super</span></span>
+      <span style="font-weight:800; color:#0f766e;" id="thisSuper">$0.00</span>
+    </div>
+
+    <div class="summary-grid">
+      <div class="sum-card">
+        <h3>This Pay Period Summary</h3>
+        <div class="sum-line"><span>Ordinary Hours Pay (OTE):</span><span id="thisOrdPay">$0.00</span></div>
+        <div class="sum-line"><span>Overtime Pay (1.5x / 2.0x):</span><span id="thisOtPay">$0.00</span></div>
+        <div class="sum-line"><span><strong>Total Taxable Gross:</strong></span><span id="thisGross"><strong>$0.00</strong></span></div>
+        <div class="sum-line" style="color:#b91c1c;"><span>PAYG Tax Withheld (Scale 2):</span><span id="thisTax">-$0.00</span></div>
+        <div class="sum-line net"><span>ESTIMATED NET PAY:</span><span id="thisNet">$0.00</span></div>
+      </div>
+
+      <div class="sum-card">
+        <h3>Year-To-Date (YTD) Running Totals</h3>
+        <div class="sum-line"><span>YTD Baseline Date:</span><span id="ytdBaseDate">08 Dec 2026</span></div>
+        <div class="sum-line"><span>YTD Taxable Gross:</span><span id="ytdGross">$0.00</span></div>
+        <div class="sum-line"><span>YTD PAYG Tax Withheld:</span><span id="ytdTax">$0.00</span></div>
+        <div class="sum-line"><span>YTD Superannuation (12%):</span><span id="ytdSuper">$0.00</span></div>
+        <div class="sum-line net"><span>YTD NET PAY:</span><span id="ytdNet">$0.00</span></div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Generated offline by EN Shift Tracker for personal timesheet &amp; payslip reconciliation only. Not an official employer-issued payslip.
+    </div>
+  </div>
+
+    <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var fnOffset = parseInt(params.get("fn"), 10) || 0;
+      var weekNum = parseInt(params.get("w"), 10) === 2 ? 2 : 1;
+
+      var saved = JSON.parse(localStorage.getItem("en_settings")) || {};
+      var rates = Object.assign({
+        day: 65.80, pm: 72.38, night: 74.30, sat: 86.53, sun: 96.88, ph: 131.60, ot15: 98.70, ot20: 131.60
+      }, saved.rates || {});
+      var anchorDateStr = saved.anchorDate || "2026-11-28";
+
+      var ytdBase = Object.assign({
+        date: "2026-12-08",
+        gross: 76259.70,
+        tax: 22275.00,
+        net: 53984.70,
+        superAmt: 0,
+        empName: "Kaloni Latu (LATK)",
+        superFund: "Hesta Super (9137754)"
+      }, saved.ytd || {});
+
+      var shifts = JSON.parse(localStorage.getItem("en_shifts")) || [];
+
+      function parseLocalDate(ymd) {
+        var p = ymd.split("-").map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+
+      function addDays(date, days) {
+        var d = new Date(date);
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function formatYMD(d) {
+        return d.getFullYear() + "-" +
+          String(d.getMonth() + 1).padStart(2, "0") + "-" +
+          String(d.getDate()).padStart(2, "0");
+      }
+
+      function formatAUDate(d) {
+        return d.toLocaleDateString("en-AU", { day: "2-digit", month: "short", year: "numeric" });
+      }
+
+      function timeToMins(t) {
+        var p = t.split(":").map(Number);
+        return p[0] * 60 + p[1];
+      }
+
+      function calcWeeklyPAYGScale2(grossWeekly) {
+        var wholeDollars = Math.floor(grossWeekly);
+        if (wholeDollars < 362) return 0;
+        var x = wholeDollars + 0.99;
+        var a = 0, b = 0;
+        if (x < 538) { a = 0.1500; b = 54.3462; }
+        else if (x < 673) { a = 0.2500; b = 108.2135; }
+        else if (x < 721) { a = 0.1700; b = 54.3473; }
+        else if (x < 865) { a = 0.1790; b = 60.8377; }
+        else if (x < 1282) { a = 0.3227; b = 185.1935; }
+        else if (x < 2596) { a = 0.3200; b = 181.7319; }
+        else if (x < 3653) { a = 0.3900; b = 363.4627; }
+        else { a = 0.4700; b = 655.7704; }
+        return Math.max(0, Math.round(a * x - b));
+      }
+
+      function detectAutoRateType(dateStr, startStr) {
+        var d = parseLocalDate(dateStr);
+        var dow = d.getDay();
+        if (dow === 0) return "sun";
+        if (dow === 6) return "sat";
+        var mins = timeToMins(startStr);
+        if (mins < 360 || mins >= 1080) return "night";
+        if (mins >= 720) return "pm";
+        return "day";
+      }
+
+      function getShiftLegs(s) {
+        var startMins = timeToMins(s.start);
+        var endMins = timeToMins(s.end);
+        var unpaidMins = s.paidLunch ? 0 : (Number(s.lunch) || 0);
+        if (endMins > startMins) {
+          var hrs = Math.max(0, (endMins - startMins - unpaidMins) / 60);
+          var rType = (s.rateType === "auto") ? detectAutoRateType(s.date, s.start) : s.rateType;
+          return [{ date: s.date, start: s.start, end: s.end, hours: hrs, rateType: rType, hospital: s.hospital || "" }];
+        }
+        var leg1Raw = 1440 - startMins;
+        var leg2Raw = endMins;
+        var leg1Unpaid = 0, leg2Unpaid = 0;
+        if (unpaidMins > 0) {
+          if (leg2Raw >= leg1Raw) {
+            leg2Unpaid = Math.min(leg2Raw, unpaidMins);
+            leg1Unpaid = unpaidMins - leg2Unpaid;
+          } else {
+            leg1Unpaid = Math.min(leg1Raw, unpaidMins);
+            leg2Unpaid = unpaidMins - leg1Unpaid;
+          }
+        }
+        var nextDateStr = formatYMD(addDays(parseLocalDate(s.date), 1));
+        var leg1Rate = (s.rateType === "auto") ? detectAutoRateType(s.date, s.start) : s.rateType;
+        var leg2Rate = (s.rateType === "auto") ? detectAutoRateType(nextDateStr, "00:00") : s.rateType;
+        var out = [];
+        var h1 = Math.max(0, (leg1Raw - leg1Unpaid) / 60);
+        var h2 = Math.max(0, (leg2Raw - leg2Unpaid) / 60);
+        if (h1 > 0) out.push({ date: s.date, start: s.start, end: "24:00", hours: h1, rateType: leg1Rate, hospital: s.hospital || "" });
+        if (h2 > 0) out.push({ date: nextDateStr, start: "00:00", end: s.end, hours: h2, rateType: leg2Rate, hospital: s.hospital || "" });
+        return out;
+      }
+      function getFortnightBounds(offset) {
+        var anchor = parseLocalDate(anchorDateStr);
+        var now = new Date();
+        now.setHours(0, 0, 0, 0);
+        var diffDays = Math.floor((now - anchor) / 86400000);
+        var currentFnIndex = Math.floor(diffDays / 14) + offset;
+        var w1Start = addDays(anchor, currentFnIndex * 14);
+        var w1End = addDays(w1Start, 6);
+        var w1Payday = addDays(w1End, 5);
+        var w2Start = addDays(w1Start, 7);
+        var w2End = addDays(w1Start, 13);
+        var w2Payday = addDays(w2End, 5);
+        return { w1Start: w1Start, w1End: w1End, w1Payday: w1Payday, w2Start: w2Start, w2End: w2End, w2Payday: w2Payday };
+      }
+
+      function computeFortnightPay(targetFnOffset) {
+        var b = getFortnightBounds(targetFnOffset);
+        var fnShifts = shifts
+          .filter(function (s) {
+            var d = parseLocalDate(s.date);
+            var isPrevFriCarryover = (d.getTime() === b.w1Start.getTime() && s.start < "06:00");
+            var isNextSatCarryover = (d.getTime() === addDays(b.w2End, 1).getTime() && s.start < "06:00");
+            return (d >= b.w1Start && d <= b.w2End && !isPrevFriCarryover) || isNextSatCarryover;
+          })
+          .sort(function (a, c) {
+            return a.date.localeCompare(c.date) || a.start.localeCompare(c.start);
+          });
+
+        var runningOrd = 0;
+        var runningOt = 0;
+        var w1 = { ordPay: 0, otPay: 0, lines: [], facilities: {} };
+        var w2 = { ordPay: 0, otPay: 0, lines: [], facilities: {} };
+
+        var labels = {
+          day: "Weekday Day Rate", pm: "Weekday Afternoon Rate", night: "Weekday Night Rate",
+          sat: "Saturday Penalty Rate", sun: "Sunday Penalty Rate", ph: "Public Holiday Rate", ot: "Overtime (Direct)"
+        };
+
+        fnShifts.forEach(function (s) {
+          var legs = getShiftLegs(s);
+          var d = parseLocalDate(s.date);
+          var isW1FriNightCarryover = (d.getTime() === b.w2Start.getTime() && s.start < "06:00");
+          var isWeek1 = (d <= b.w1End || isW1FriNightCarryover);
+          var target = isWeek1 ? w1 : w2;
+
+          if (s.hospital) target.facilities[s.hospital] = true;
+
+          legs.forEach(function (leg) {
+            var remainingFnCap = Math.max(0, 76 - runningOrd);
+            var actualOrd = (leg.rateType === "ot") ? 0 : Math.min(leg.hours, remainingFnCap);
+            var legOt = leg.hours - actualOrd;
+            runningOrd += actualOrd;
+
+            var ordRate = rates[leg.rateType] || 0;
+            var ordAmt = actualOrd * ordRate;
+            target.ordPay += ordAmt;
+
+            if (actualOrd > 0) {
+              target.lines.push({
+                date: leg.date,
+                time: leg.start + "–" + leg.end,
+                desc: labels[leg.rateType] || leg.rateType,
+                facility: leg.hospital || "—",
+                rate: ordRate,
+                hours: actualOrd,
+                amount: ordAmt
+              });
+            }
+
+            if (legOt > 0) {
+              var ot15Avail = Math.max(0, 3 - runningOt);
+              var ot15Hrs = Math.min(legOt, ot15Avail);
+              var ot20Hrs = legOt - ot15Hrs;
+              runningOt += legOt;
+
+              var r15 = rates.ot15 || rates.ot || 0;
+              var r20 = rates.ot20 || r15;
+
+              if (ot15Hrs > 0) {
+                var a15 = ot15Hrs * r15;
+                w2.otPay += a15;
+                w2.lines.push({
+                  date: leg.date,
+                  time: leg.start + "–" + leg.end,
+                  desc: "Overtime 1.5x (First 3h > 76h FN)",
+                  facility: leg.hospital || "—",
+                  rate: r15,
+                  hours: ot15Hrs,
+                  amount: a15
+                });
+              }
+              if (ot20Hrs > 0) {
+                var a20 = ot20Hrs * r20;
+                w2.otPay += a20;
+                w2.lines.push({
+                  date: leg.date,
+                  time: leg.start + "–" + leg.end,
+                  desc: "Overtime 2.0x (After 3h > 76h FN)",
+                  facility: leg.hospital || "—",
+                  rate: r20,
+                  hours: ot20Hrs,
+                  amount: a20
+                });
+              }
+            }
+          });
+        });
+
+        w1.gross = w1.ordPay;
+        w1.tax = calcWeeklyPAYGScale2(w1.gross);
+        w1.superAmt = w1.ordPay * 0.12;
+        w1.net = w1.gross - w1.tax;
+        w1.start = b.w1Start;
+        w1.end = b.w1End;
+        w1.payday = b.w1Payday;
+
+        w2.gross = w2.ordPay + w2.otPay;
+        w2.tax = calcWeeklyPAYGScale2(w2.gross);
+        w2.superAmt = w2.ordPay * 0.12;
+        w2.net = w2.gross - w2.tax;
+        w2.start = b.w2Start;
+        w2.end = b.w2End;
+        w2.payday = b.w2Payday;
+
+        return { w1: w1, w2: w2 };
+      }
+
+      function renderPayslip() {
+        var fnData = computeFortnightPay(fnOffset);
+        var wk = (weekNum === 1) ? fnData.w1 : fnData.w2;
+
+        document.getElementById("weekBadge").textContent = "WEEK " + weekNum + " PAY SUMMARY";
+        document.getElementById("switchWeekBtn").textContent = "Switch to Week " + (weekNum === 1 ? "2" : "1");
+        document.getElementById("periodRange").textContent = "Worked Period: " + formatAUDate(wk.start) + " – " + formatAUDate(wk.end);
+        document.getElementById("payDateLabel").textContent = "Expected Payday: " + formatAUDate(wk.payday);
+
+        document.getElementById("empName").textContent = ytdBase.empName;
+        document.getElementById("superFund").textContent = ytdBase.superFund;
+        document.getElementById("superFundInline").textContent = ytdBase.superFund;
+
+        var facList = Object.keys(wk.facilities);
+        document.getElementById("facilityName").textContent = facList.length ? facList.join(", ") : (saved.lastHospital || "—");
+
+        var tbody = document.getElementById("linesBody");
+        tbody.textContent = "";
+
+        if (!wk.lines.length) {
+          var trEmpty = document.createElement("tr");
+          var tdEmpty = document.createElement("td");
+          tdEmpty.colSpan = 7;
+          tdEmpty.style.cssText = "text-align:center; color:#64748b; padding:18px;";
+          tdEmpty.textContent = "No shifts logged for Week " + weekNum + " in this fortnight.";
+          trEmpty.appendChild(tdEmpty);
+          tbody.appendChild(trEmpty);
+        } else {
+          wk.lines.forEach(function (ln) {
+            var tr = document.createElement("tr");
+            var cells = [
+              formatAUDate(parseLocalDate(ln.date)),
+              ln.time,
+              ln.desc,
+              ln.facility,
+              "$" + ln.rate.toFixed(2),
+              ln.hours.toFixed(2),
+              "$" + ln.amount.toFixed(2)
+            ];
+            cells.forEach(function (val, idx) {
+              var td = document.createElement("td");
+              if (idx >= 4) td.className = "num";
+              if (idx === 6) td.style.fontWeight = "700";
+              td.textContent = val;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+        }
+
+        document.getElementById("thisOrdPay").textContent = "$" + wk.ordPay.toFixed(2);
+        document.getElementById("thisOtPay").textContent = "$" + wk.otPay.toFixed(2);
+        document.getElementById("thisGross").innerHTML = "<strong>$" + wk.gross.toFixed(2) + "</strong>";
+        document.getElementById("thisTax").textContent = "-$" + wk.tax.toFixed(2);
+        document.getElementById("thisNet").textContent = "$" + wk.net.toFixed(2);
+        document.getElementById("thisSuper").textContent = "$" + wk.superAmt.toFixed(2);
+
+        // Calculate YTD by adding all weeks after the YTD baseline date up through this displayed week
+        var baseDate = parseLocalDate(ytdBase.date);
+        var addGross = 0, addTax = 0, addNet = 0, addSuper = 0;
+
+        for (var off = -12; off <= fnOffset; off++) {
+          var f = computeFortnightPay(off);
+          [ { num: 1, data: f.w1 }, { num: 2, data: f.w2 } ].forEach(function (entry) {
+            if (off === fnOffset && entry.num > weekNum) return;
+            if (entry.data.end > baseDate) {
+              addGross += entry.data.gross;
+              addTax += entry.data.tax;
+              addNet += entry.data.net;
+              addSuper += entry.data.superAmt;
+            }
+          });
+        }
+
+        document.getElementById("ytdBaseDate").textContent = formatAUDate(baseDate);
+        document.getElementById("ytdGross").textContent = "$" + (Number(ytdBase.gross) + addGross).toFixed(2);
+        document.getElementById("ytdTax").textContent = "$" + (Number(ytdBase.tax) + addTax).toFixed(2);
+        document.getElementById("ytdSuper").textContent = "$" + (Number(ytdBase.superAmt) + addSuper).toFixed(2);
+        document.getElementById("ytdNet").textContent = "$" + (Number(ytdBase.net) + addNet).toFixed(2);
+      }
+
+      document.getElementById("switchWeekBtn").addEventListener("click", function () {
+        weekNum = (weekNum === 1) ? 2 : 1;
+        renderPayslip();
+      });
+
+      renderPayslip();
+    })();
+  </script>
+</body>
+</html>
