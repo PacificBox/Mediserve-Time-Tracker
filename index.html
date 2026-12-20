@@ -449,14 +449,24 @@
       var DEFAULT_SETTINGS = {
         anchorDate: "2026-11-28",
         rates: { day: 65.80, pm: 72.38, night: 74.30, sat: 86.53, sun: 96.88, ph: 131.60, ot15: 98.70, ot20: 131.60 },
-        lastHospital: ""
+        lastHospital: "",
+        ytd: {
+          empName: "Kaloni Latu (LATK)",
+          superFund: "Hesta Super (9137754)",
+          date: "2026-12-08",
+          gross: 76259.70,
+          tax: 22275.00,
+          net: 53984.70,
+          superAmt: 0
+        }
       };
 
       var saved = JSON.parse(localStorage.getItem("en_settings")) || {};
       var settings = {
         anchorDate: saved.anchorDate || DEFAULT_SETTINGS.anchorDate,
         rates: Object.assign({}, DEFAULT_SETTINGS.rates, saved.rates || {}),
-        lastHospital: saved.lastHospital !== undefined ? saved.lastHospital : DEFAULT_SETTINGS.lastHospital
+        lastHospital: saved.lastHospital !== undefined ? saved.lastHospital : DEFAULT_SETTINGS.lastHospital,
+        ytd: Object.assign({}, DEFAULT_SETTINGS.ytd, saved.ytd || {})
       };
       var shifts = JSON.parse(localStorage.getItem("en_shifts")) || [];
       var fnOffset = 0;
@@ -479,12 +489,26 @@
         }
       });
 
+      ["empName", "superFund", "date", "gross", "tax", "net"].forEach(function (k) {
+        var el = document.getElementById("ytd_" + k);
+        if (el) {
+          el.value = settings.ytd[k];
+          el.addEventListener("change", saveSettings);
+        }
+      });
+
       document.getElementById("anchorDate").addEventListener("change", saveSettings);
       document.getElementById("prevFnBtn").addEventListener("click", function () { fnOffset -= 1; render(); });
       document.getElementById("nextFnBtn").addEventListener("click", function () { fnOffset += 1; render(); });
       document.getElementById("addShiftBtn").addEventListener("click", saveShift);
       document.getElementById("cancelEditBtn").addEventListener("click", cancelEdit);
       document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+      document.getElementById("w1PayslipBtn").addEventListener("click", function () {
+        window.location.href = "./payslip.html?fn=" + fnOffset + "&w=1";
+      });
+      document.getElementById("w2PayslipBtn").addEventListener("click", function () {
+        window.location.href = "./payslip.html?fn=" + fnOffset + "&w=2";
+      });
 
       if (!localStorage.getItem("en_settings")) {
         document.getElementById("settingsPanel").open = true;
@@ -517,10 +541,16 @@
       }
 
       function saveSettings() {
-        settings.anchorDate = document.getElementById("anchorDate").value || "2026-12-05";
+        settings.anchorDate = document.getElementById("anchorDate").value || "2026-11-28";
         Object.keys(settings.rates).forEach(function (k) {
           settings.rates[k] = parseFloat(document.getElementById("rate_" + k).value) || 0;
         });
+        settings.ytd.empName = document.getElementById("ytd_empName").value.trim() || "Kaloni Latu (LATK)";
+        settings.ytd.superFund = document.getElementById("ytd_superFund").value.trim() || "Hesta Super (9137754)";
+        settings.ytd.date = document.getElementById("ytd_date").value || "2026-12-08";
+        settings.ytd.gross = parseFloat(document.getElementById("ytd_gross").value) || 0;
+        settings.ytd.tax = parseFloat(document.getElementById("ytd_tax").value) || 0;
+        settings.ytd.net = parseFloat(document.getElementById("ytd_net").value) || 0;
         localStorage.setItem("en_settings", JSON.stringify(settings));
         render();
       }
