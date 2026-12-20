@@ -676,34 +676,82 @@
         return Math.max(0, (mins - (Number(lunchMins) || 0)) / 60);
       }
 
-      function addShift() {
+      function startEditShift(shift) {
+        editingShiftId = shift.id;
+        document.getElementById("shiftDate").value = shift.date;
+        document.getElementById("rateType").value = shift.rateType;
+        document.getElementById("startTime").value = shift.start;
+        document.getElementById("lunchMins").value = shift.lunch;
+        document.getElementById("endTime").value = shift.end;
+        document.getElementById("hospital").value = shift.hospital || "";
+
+        document.getElementById("formTitle").textContent = "Edit Shift";
+        document.getElementById("addShiftBtn").textContent = "Save Changes";
+        document.getElementById("cancelEditBtn").style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function cancelEdit() {
+        editingShiftId = null;
+        document.getElementById("formTitle").textContent = "Log Shift";
+        document.getElementById("addShiftBtn").textContent = "+ Add Shift";
+        document.getElementById("cancelEditBtn").style.display = "none";
+        document.getElementById("hospital").value = settings.lastHospital || "";
+      }
+
+      function saveShift() {
         var date = document.getElementById("shiftDate").value;
         var start = document.getElementById("startTime").value;
         var end = document.getElementById("endTime").value;
-        var lunch = parseInt(document.getElementById("lunchMins").value, 10) || 0;
+        var lunch = parseInt(document.getElementById("lunchMins").value, 10);
+        if (isNaN(lunch)) lunch = 0;
         var rateType = document.getElementById("rateType").value;
         var hospital = document.getElementById("hospital").value.trim();
 
         if (!date || !start || !end) return;
         var netHours = calcNetHours(start, end, lunch);
 
-        shifts.push({
-          id: Date.now(),
-          date: date,
-          start: start,
-          end: end,
-          lunch: lunch,
-          rateType: rateType,
-          hospital: hospital,
-          netHours: netHours
-        });
+        if (editingShiftId !== null) {
+          shifts = shifts.map(function (s) {
+            if (s.id === editingShiftId) {
+              return {
+                id: s.id,
+                date: date,
+                start: start,
+                end: end,
+                lunch: lunch,
+                rateType: rateType,
+                hospital: hospital,
+                netHours: netHours
+              };
+            }
+            return s;
+          });
+          cancelEdit();
+        } else {
+          shifts.push({
+            id: Date.now(),
+            date: date,
+            start: start,
+            end: end,
+            lunch: lunch,
+            rateType: rateType,
+            hospital: hospital,
+            netHours: netHours
+          });
+          settings.lastHospital = hospital;
+          localStorage.setItem("en_settings", JSON.stringify(settings));
+          document.getElementById("hospital").value = settings.lastHospital;
+        }
 
         localStorage.setItem("en_shifts", JSON.stringify(shifts));
-        document.getElementById("hospital").value = "";
         render();
       }
 
       function deleteShift(id) {
+        if (editingShiftId === id) {
+          cancelEdit();
+        }
         shifts = shifts.filter(function (s) { return s.id !== id; });
         localStorage.setItem("en_shifts", JSON.stringify(shifts));
         render();
