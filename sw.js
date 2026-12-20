@@ -1,4 +1,4 @@
-const CACHE = 'en-tracker-v2';
+const CACHE = 'en-tracker-v3';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
