@@ -1,9 +1,9 @@
-const CACHE = 'en-tracker-v4';
+const CACHE = 'en-tracker-v5';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(['./', './index.html', './manifest.json']);
+    return c.addAll(['./', './index.html', './payslip.html', './manifest.json']);
   }));
 });
 
