@@ -825,14 +825,18 @@
           var ordPay = actualOrd * ordRate;
           var otPay = (shiftOt15 * ot15Rate) + (shiftOt20 * ot20Rate);
 
-                    var d = parseLocalDate(s.date);
+          var d = parseLocalDate(s.date);
           var isW1FriNightCarryover = (d.getTime() === b.w2Start.getTime() && s.start < "06:00");
-          if (d <= b.w1End || isW1FriNightCarryover) {
+          var isWeek1 = (d <= b.w1End || isW1FriNightCarryover);
+
+          if (isWeek1) {
             w1Ord += actualOrd;
             w1Pay += ordPay;
+            w1Count += 1;
           } else {
             w2Ord += actualOrd;
             w2Pay += ordPay;
+            w2Count += 1;
           }
           totalOtHrs += shiftOt;
           totalOtPay += otPay;
@@ -864,15 +868,44 @@
           info.appendChild(timeDiv);
           info.appendChild(payDiv);
 
+          var actionsDiv = document.createElement("div");
+          actionsDiv.className = "shift-actions";
+
+          var editBtn = document.createElement("button");
+          editBtn.className = "edit-btn";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", function () { startEditShift(s); });
+
           var delBtn = document.createElement("button");
           delBtn.className = "del-btn";
           delBtn.textContent = "✕";
           delBtn.addEventListener("click", function () { deleteShift(s.id); });
 
+          actionsDiv.appendChild(editBtn);
+          actionsDiv.appendChild(delBtn);
+
           item.appendChild(info);
-          item.appendChild(delBtn);
-          listEl.appendChild(item);
+          item.appendChild(actionsDiv);
+
+          if (isWeek1) {
+            w1ListEl.appendChild(item);
+          } else {
+            w2ListEl.appendChild(item);
+          }
         });
+
+        if (fnShifts.length && w1Count === 0) {
+          var w1Empty = document.createElement("p");
+          w1Empty.style.cssText = "color:var(--muted); font-size:0.8rem; margin:6px 0;";
+          w1Empty.textContent = "No shifts in Week 1.";
+          w1ListEl.appendChild(w1Empty);
+        }
+        if (fnShifts.length && w2Count === 0) {
+          var w2Empty = document.createElement("p");
+          w2Empty.style.cssText = "color:var(--muted); font-size:0.8rem; margin:6px 0;";
+          w2Empty.textContent = "No shifts in Week 2.";
+          w2ListEl.appendChild(w2Empty);
+        }
 
         var w1Gross = w1Pay;
         var w1Tax = calcWeeklyPAYGScale2(w1Gross);
