@@ -556,18 +556,21 @@
   </div>
   <script>
     (function () {
-            var DEFAULT_SETTINGS = {
+      var DEFAULT_SETTINGS = {
         anchorDate: "2026-11-28",
-        rates: { day: 65.80, pm: 72.38, night: 74.30, sat: 86.53, sun: 96.88, ph: 131.60, ot15: 98.70, ot20: 131.60 }
+        rates: { day: 65.80, pm: 72.38, night: 74.30, sat: 86.53, sun: 96.88, ph: 131.60, ot15: 98.70, ot20: 131.60 },
+        lastHospital: ""
       };
 
       var saved = JSON.parse(localStorage.getItem("en_settings")) || {};
       var settings = {
         anchorDate: saved.anchorDate || DEFAULT_SETTINGS.anchorDate,
-        rates: Object.assign({}, DEFAULT_SETTINGS.rates, saved.rates || {})
+        rates: Object.assign({}, DEFAULT_SETTINGS.rates, saved.rates || {}),
+        lastHospital: saved.lastHospital !== undefined ? saved.lastHospital : DEFAULT_SETTINGS.lastHospital
       };
       var shifts = JSON.parse(localStorage.getItem("en_shifts")) || [];
       var fnOffset = 0;
+      var editingShiftId = null;
 
       var nowInit = new Date();
       var todayStr = nowInit.getFullYear() + "-" +
@@ -576,6 +579,7 @@
 
       document.getElementById("shiftDate").value = todayStr;
       document.getElementById("anchorDate").value = settings.anchorDate;
+      document.getElementById("hospital").value = settings.lastHospital || "";
 
       Object.keys(settings.rates).forEach(function (k) {
         var el = document.getElementById("rate_" + k);
@@ -588,7 +592,8 @@
       document.getElementById("anchorDate").addEventListener("change", saveSettings);
       document.getElementById("prevFnBtn").addEventListener("click", function () { fnOffset -= 1; render(); });
       document.getElementById("nextFnBtn").addEventListener("click", function () { fnOffset += 1; render(); });
-      document.getElementById("addShiftBtn").addEventListener("click", addShift);
+      document.getElementById("addShiftBtn").addEventListener("click", saveShift);
+      document.getElementById("cancelEditBtn").addEventListener("click", cancelEdit);
       document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
 
       if (!localStorage.getItem("en_settings")) {
