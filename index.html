@@ -783,20 +783,29 @@
         var w2Ord = 0, w2Pay = 0;
         var totalOtHrs = 0, totalOtPay = 0;
 
-        var listEl = document.getElementById("shiftList");
-        listEl.textContent = "";
+        var w1ListEl = document.getElementById("w1ShiftList");
+        var w2ListEl = document.getElementById("w2ShiftList");
+        var emptyMsgEl = document.getElementById("emptyFortnightMsg");
+        var weeksContainerEl = document.getElementById("weeksContainer");
+
+        w1ListEl.textContent = "";
+        w2ListEl.textContent = "";
 
         if (!fnShifts.length) {
-          var emptyMsg = document.createElement("p");
-          emptyMsg.style.cssText = "color:var(--muted); font-size:0.85rem; margin:4px 0;";
-          emptyMsg.textContent = "No shifts logged in this fortnight.";
-          listEl.appendChild(emptyMsg);
+          emptyMsgEl.style.display = "block";
+          weeksContainerEl.style.display = "none";
+        } else {
+          emptyMsgEl.style.display = "none";
+          weeksContainerEl.style.display = "";
         }
 
         var labels = {
           day: "Day", pm: "Afternoon", night: "Night",
           sat: "Saturday", sun: "Sunday", ph: "Public Hol", ot: "Overtime"
         };
+
+        var w1Count = 0;
+        var w2Count = 0;
 
         fnShifts.forEach(function (s) {
           var remainingFnCap = Math.max(0, 76 - runningOrd);
