@@ -422,10 +422,15 @@
   </div>
 
   <div class="card">
-    <div class="card-title">
+    <div class="card-title" style="flex-wrap:wrap; gap:6px;">
       <span>Shifts in This Fortnight</span>
-      <button class="secondary small-btn" id="exportCsvBtn">Export CSV</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="secondary small-btn" id="w1PayslipBtn">📄 W1 Summary</button>
+        <button class="secondary small-btn" id="w2PayslipBtn">📄 W2 Summary</button>
+        <button class="secondary small-btn" id="exportCsvBtn">Export CSV</button>
+      </div>
     </div>
+
     <p id="emptyFortnightMsg" style="color:var(--muted); font-size:0.85rem; margin:4px 0; display:none;">No shifts logged in this fortnight.</p>
     <div class="desktop-weeks-grid" id="weeksContainer">
       <div>
