@@ -540,20 +540,91 @@
         return { w1Start: w1Start, w1End: w1End, w1Payday: w1Payday, w2Start: w2Start, w2End: w2End, w2Payday: w2Payday };
       }
 
-      function calcNetHours(start, end, lunchMins) {
-        var sp = start.split(":").map(Number);
-        var ep = end.split(":").map(Number);
-        var mins = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
-        if (mins <= 0) mins += 1440;
-        return Math.max(0, (mins - (Number(lunchMins) || 0)) / 60);
+      function formatYMD(d) {
+        return d.getFullYear() + "-" +
+          String(d.getMonth() + 1).padStart(2, "0") + "-" +
+          String(d.getDate()).padStart(2, "0");
       }
 
+      function timeToMins(t) {
+        var p = t.split(":").map(Number);
+        return p[0] * 60 + p[1];
+      }
+
+      function calcNetHours(start, end, lunchMins, paidLunch) {
+        var mins = timeToMins(end) - timeToMins(start);
+        if (mins <= 0) mins += 1440;
+        var unpaid = paidLunch ? 0 : (Number(lunchMins) || 0);
+        return Math.max(0, (mins - unpaid) / 60);
+      }
+
+      function detectAutoRateType(dateStr, startStr) {
+        var d = parseLocalDate(dateStr);
+        var dow = d.getDay();
+        if (dow === 0) return "sun";
+        if (dow === 6) return "sat";
+        var mins = timeToMins(startStr);
+        if (mins < 360 || mins >= 1080) return "night";
+        if (mins >= 720) return "pm";
+        return "day";
+      }
+
+      function getShiftLegs(s) {
+        var startMins = timeToMins(s.start);
+        var endMins = timeToMins(s.end);
+        var unpaidMins = s.paidLunch ? 0 : (Number(s.lunch) || 0);
+        var isOvernight = (endMins <= startMins);
+
+        if (!isOvernight) {
+          var hrs = Math.max(0, (endMins - startMins - unpaidMins) / 60);
+          var rType = (s.rateType === "auto") ? detectAutoRateType(s.date, s.start) : s.rateType;
+          return [{
+            date: s.date,
+            start: s.start,
+            end: s.end,
+            hours: hrs,
+            rateType: rType
+          }];
+        }
+
+        var leg1RawMins = 1440 - startMins;
+        var leg2RawMins = endMins;
+        var leg1Unpaid = 0;
+        var leg2Unpaid = 0;
+
+        if (unpaidMins > 0) {
+          if (leg2RawMins >= leg1RawMins) {
+            leg2Unpaid = Math.min(leg2RawMins, unpaidMins);
+            leg1Unpaid = unpaidMins - leg2Unpaid;
+          } else {
+            leg1Unpaid = Math.min(leg1RawMins, unpaidMins);
+            leg2Unpaid = unpaidMins - leg1Unpaid;
+          }
+        }
+
+        var nextDateStr = formatYMD(addDays(parseLocalDate(s.date), 1));
+        var leg1Rate = (s.rateType === "auto") ? detectAutoRateType(s.date, s.start) : s.rateType;
+        var leg2Rate = (s.rateType === "auto") ? detectAutoRateType(nextDateStr, "00:00") : s.rateType;
+
+        var legs = [];
+        var leg1Hrs = Math.max(0, (leg1RawMins - leg1Unpaid) / 60);
+        var leg2Hrs = Math.max(0, (leg2RawMins - leg2Unpaid) / 60);
+
+        if (leg1Hrs > 0) {
+          legs.push({ date: s.date, start: s.start, end: "24:00", hours: leg1Hrs, rateType: leg1Rate });
+        }
+        if (leg2Hrs > 0) {
+          legs.push({ date: nextDateStr, start: "00:00", end: s.end, hours: leg2Hrs, rateType: leg2Rate });
+        }
+        return legs;
+      }
       function startEditShift(shift) {
         editingShiftId = shift.id;
         document.getElementById("shiftDate").value = shift.date;
         document.getElementById("rateType").value = shift.rateType;
         document.getElementById("startTime").value = shift.start;
         document.getElementById("lunchMins").value = shift.lunch;
+        document.getElementById("paidLunch").checked = !!shift.paidLunch;
         document.getElementById("endTime").value = shift.end;
         document.getElementById("hospital").value = shift.hospital || "";
 
@@ -568,6 +639,8 @@
         document.getElementById("formTitle").textContent = "Log Shift";
         document.getElementById("addShiftBtn").textContent = "+ Add Shift";
         document.getElementById("cancelEditBtn").style.display = "none";
+        document.getElementById("rateType").value = "auto";
+        document.getElementById("paidLunch").checked = false;
         document.getElementById("hospital").value = settings.lastHospital || "";
       }
 
@@ -577,11 +650,12 @@
         var end = document.getElementById("endTime").value;
         var lunch = parseInt(document.getElementById("lunchMins").value, 10);
         if (isNaN(lunch)) lunch = 0;
+        var paidLunch = document.getElementById("paidLunch").checked;
         var rateType = document.getElementById("rateType").value;
         var hospital = document.getElementById("hospital").value.trim();
 
         if (!date || !start || !end) return;
-        var netHours = calcNetHours(start, end, lunch);
+        var netHours = calcNetHours(start, end, lunch, paidLunch);
 
         if (editingShiftId !== null) {
           shifts = shifts.map(function (s) {
@@ -592,6 +666,7 @@
                 start: start,
                 end: end,
                 lunch: lunch,
+                paidLunch: paidLunch,
                 rateType: rateType,
                 hospital: hospital,
                 netHours: netHours
@@ -607,6 +682,7 @@
             start: start,
             end: end,
             lunch: lunch,
+            paidLunch: paidLunch,
             rateType: rateType,
             hospital: hospital,
             netHours: netHours
@@ -628,6 +704,7 @@
         localStorage.setItem("en_shifts", JSON.stringify(shifts));
         render();
       }
+
       function render() {
         var b = getFortnightBounds(fnOffset);
         document.getElementById("fnRangeLabel").textContent =
@@ -638,7 +715,7 @@
         document.getElementById("w2Dates").textContent =
           formatShortDate(b.w2Start) + "–" + formatShortDate(b.w2End) + " · Pay " + formatShortDate(b.w2Payday);
 
-                var fnShifts = shifts
+        var fnShifts = shifts
           .filter(function (s) {
             var d = parseLocalDate(s.date);
             var isPrevFriCarryover = (d.getTime() === b.w1Start.getTime() && s.start < "06:00");
@@ -672,7 +749,7 @@
         }
 
         var labels = {
-          day: "Day", pm: "Afternoon", night: "Night",
+          auto: "Auto", day: "Day", pm: "Afternoon", night: "Night",
           sat: "Saturday", sun: "Sunday", ph: "Public Hol", ot: "Overtime"
         };
 
@@ -680,38 +757,59 @@
         var w2Count = 0;
 
         fnShifts.forEach(function (s) {
-          var remainingFnCap = Math.max(0, 76 - runningOrd);
-          var actualOrd = (s.rateType === "ot") ? 0 : Math.min(s.netHours, remainingFnCap);
-          var shiftOt = s.netHours - actualOrd;
-          runningOrd += actualOrd;
-
-          var ot15Avail = Math.max(0, 3 - runningOt);
-          var shiftOt15 = Math.min(shiftOt, ot15Avail);
-          var shiftOt20 = shiftOt - shiftOt15;
-          runningOt += shiftOt;
-
-          var ordRate = settings.rates[s.rateType] || 0;
-          var ot15Rate = settings.rates.ot15 || settings.rates.ot || 0;
-          var ot20Rate = settings.rates.ot20 || ot15Rate;
-
-          var ordPay = actualOrd * ordRate;
-          var otPay = (shiftOt15 * ot15Rate) + (shiftOt20 * ot20Rate);
+          var legs = getShiftLegs(s);
+          var shiftOrdHrs = 0;
+          var shiftOrdPay = 0;
+          var shiftOtHrs = 0;
+          var shiftOtPay = 0;
 
           var d = parseLocalDate(s.date);
           var isW1FriNightCarryover = (d.getTime() === b.w2Start.getTime() && s.start < "06:00");
           var isWeek1 = (d <= b.w1End || isW1FriNightCarryover);
 
+          legs.forEach(function (leg) {
+            var remainingFnCap = Math.max(0, 76 - runningOrd);
+            var actualOrd = (leg.rateType === "ot") ? 0 : Math.min(leg.hours, remainingFnCap);
+            var legOt = leg.hours - actualOrd;
+            runningOrd += actualOrd;
+
+            var ot15Avail = Math.max(0, 3 - runningOt);
+            var legOt15 = Math.min(legOt, ot15Avail);
+            var legOt20 = legOt - legOt15;
+            runningOt += legOt;
+
+            var ordRate = settings.rates[leg.rateType] || 0;
+            var ot15Rate = settings.rates.ot15 || settings.rates.ot || 0;
+            var ot20Rate = settings.rates.ot20 || ot15Rate;
+
+            var legOrdPay = actualOrd * ordRate;
+            var legOtPay = (legOt15 * ot15Rate) + (legOt20 * ot20Rate);
+
+            shiftOrdHrs += actualOrd;
+            shiftOrdPay += legOrdPay;
+            shiftOtHrs += legOt;
+            shiftOtPay += legOtPay;
+
+            if (isWeek1) {
+              w1Ord += actualOrd;
+              w1Pay += legOrdPay;
+            } else {
+              w2Ord += actualOrd;
+              w2Pay += legOrdPay;
+            }
+            totalOtHrs += legOt;
+            totalOtPay += legOtPay;
+          });
+
           if (isWeek1) {
-            w1Ord += actualOrd;
-            w1Pay += ordPay;
             w1Count += 1;
           } else {
-            w2Ord += actualOrd;
-            w2Pay += ordPay;
             w2Count += 1;
           }
-          totalOtHrs += shiftOt;
-          totalOtPay += otPay;
+
+          var rateSummary = legs.map(function (leg) {
+            return labels[leg.rateType] + (legs.length > 1 ? " " + leg.hours.toFixed(2) + "h" : "");
+          }).join(" + ");
 
           var item = document.createElement("div");
           item.className = "shift-item";
@@ -719,20 +817,24 @@
           var info = document.createElement("div");
           var titleDiv = document.createElement("div");
           titleDiv.style.cssText = "font-weight:700; font-size:0.92rem;";
-          titleDiv.textContent = formatShortDate(d) + " · " + labels[s.rateType] + (s.hospital ? " (" + s.hospital + ")" : "");
+          titleDiv.textContent = formatShortDate(d) + " · " + rateSummary + (s.hospital ? " (" + s.hospital + ")" : "");
+
+          var breakText = s.lunch > 0
+            ? (s.paidLunch ? s.lunch + "m paid break" : s.lunch + "m unpaid break")
+            : "No break";
 
           var timeDiv = document.createElement("div");
           timeDiv.style.cssText = "font-size:0.78rem; color:var(--muted); margin-top:2px;";
-          timeDiv.textContent = s.start + "–" + s.end + " (" + s.lunch + "m lunch) = " + s.netHours.toFixed(2) + "h";
+          timeDiv.textContent = s.start + "–" + s.end + " (" + breakText + ") = " + s.netHours.toFixed(2) + "h";
 
           var payDiv = document.createElement("div");
           payDiv.style.cssText = "font-size:0.8rem; margin-top:4px;";
-          payDiv.textContent = "Ord: " + actualOrd.toFixed(2) + "h ($" + ordPay.toFixed(2) + ")";
+          payDiv.textContent = "Ord: " + shiftOrdHrs.toFixed(2) + "h ($" + shiftOrdPay.toFixed(2) + ")";
 
-          if (shiftOt > 0) {
+          if (shiftOtHrs > 0) {
             var otSpan = document.createElement("span");
             otSpan.className = "ot-pill";
-            otSpan.textContent = "+" + shiftOt.toFixed(2) + "h OT ($" + otPay.toFixed(2) + ")";
+            otSpan.textContent = "+" + shiftOtHrs.toFixed(2) + "h OT ($" + shiftOtPay.toFixed(2) + ")";
             payDiv.appendChild(otSpan);
           }
 
