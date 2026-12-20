@@ -275,7 +275,8 @@
           </div>
           <div>
             <label>Rate Type</label>
-            <select id="rateType">
+             <select id="rateType">
+              <option value="auto" selected>Auto (by day &amp; time)</option>
               <option value="day">Day (AM)</option>
               <option value="pm">Afternoon (PM)</option>
               <option value="night">Night Duty</option>
@@ -293,13 +294,18 @@
             <input type="time" id="startTime" value="07:00" />
           </div>
           <div>
-            <label>Unpaid Lunch (m)</label>
+            <label>Meal Break (m)</label>
             <input type="number" id="lunchMins" value="30" min="0" step="5" />
           </div>
           <div>
             <label>End Time</label>
             <input type="time" id="endTime" value="17:30" />
           </div>
+        </div>
+
+        <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+          <input type="checkbox" id="paidLunch" style="width: 18px; height: 18px; margin: 0;" />
+          <label for="paidLunch" style="margin: 0; font-weight: 600; cursor: pointer;">Paid Meal Break (do not deduct from paid hours)</label>
         </div>
 
         <div style="margin-top: 8px;">
